@@ -3,7 +3,7 @@
     Resolve-CodeCoverageConfiguration
 
     $p = @{
-        Name = 'Coverage'
+        Name = $CoveragePluginName
     }
 
     $p.Start = {

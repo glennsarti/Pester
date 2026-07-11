@@ -562,6 +562,15 @@ function Invoke-Pester {
             # this is here to support Pester test runner in VSCode. Don't use it unless you are prepared to get broken in the future. And if you decide to use it, let us know in https://github.com/pester/Pester/issues/2021 so we can warn you about removing this.
             if (defined additionalPlugins) { $plugins.AddRange(@($script:additionalPlugins)) }
 
+            if (defined PesterPreferencePlugins) {
+                $PesterPreferencePlugins | ForEach-Object {
+                    $privatePlugin = Register-PublicPlugin -Name $_
+                    if ($null -ne $privatePlugin) {
+                        $plugins.Add($privatePlugin)
+                    }
+                }
+            }
+
             $filter = New-FilterObject `
                 -Tag $PesterPreference.Filter.Tag.Value `
                 -ExcludeTag $PesterPreference.Filter.ExcludeTag.Value `
@@ -665,6 +674,7 @@ function Invoke-Pester {
             # plugin steps at the correct interleaved points.
             $ranInParallel = $useParallel -and $parallelSupported -and $allFileContainers -and -not $coverageEnabled -and -not $skipRemainingRunScope -and 0 -lt $parallelContainers.Count
             if ($ranInParallel) {
+#TODO : HAVEN'T BEEN TESTED YET!!!!
                 $foldedContainers = [System.Collections.Generic.List[object]]@()
                 $hasNonParallel = 0 -lt $nonParallelContainers.Count
 

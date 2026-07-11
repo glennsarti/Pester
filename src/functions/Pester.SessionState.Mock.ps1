@@ -4,7 +4,7 @@
 # the whole documentation :D )
 
 function Get-MockPlugin () {
-    New-PluginObject -Name "Mock" `
+    New-PluginObject -Name $MockPluginName `
         -ContainerRunStart {
         param($Context)
 

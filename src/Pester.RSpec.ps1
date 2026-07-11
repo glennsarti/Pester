@@ -315,7 +315,7 @@ function PostProcess-RspecTestRun ($TestRun, [switch] $Parallel, [TimeSpan] $Run
 }
 
 function Get-RSpecObjectDecoratorPlugin () {
-    New-PluginObject -Name "RSpecObjectDecoratorPlugin" `
+    New-PluginObject -Name $RspecObjectDecoratorPlugin `
         -EachTestTeardownEnd {
         param ($Context)
 

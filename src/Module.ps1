@@ -43,6 +43,7 @@ $script:SafeCommands['Set-DynamicParameterVariable'] = $ExecutionContext.Session
     # config
     'New-PesterContainer'
     'New-PesterConfiguration'
+    'Get-PesterPluginSupport'
 
     # assert
     # bool

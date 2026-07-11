@@ -2547,7 +2547,8 @@ function New-PluginObject {
         [ScriptBlock] $OneTimeBlockTeardownEnd,
         [ScriptBlock] $ContainerRunEnd,
         [ScriptBlock] $RunEnd,
-        [ScriptBlock] $End
+        [ScriptBlock] $End,
+        [Switch]$PublicModule
     )
 
     [PSCustomObject] @{
@@ -2575,6 +2576,7 @@ function New-PluginObject {
         ContainerRunEnd         = $ContainerRunEnd
         RunEnd                  = $RunEnd
         End                     = $End
+        IsPublicModule          = $PublicModule
         PSTypeName              = 'Plugin'
     }
 }

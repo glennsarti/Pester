@@ -48,7 +48,7 @@ function Get-SkipRemainingOnFailurePlugin {
 
     # Create plugin
     $p = @{
-        Name = 'SkipRemainingOnFailure'
+        Name = $SkipRemainingOnFailurePluginName
     }
 
     $p.Start = {

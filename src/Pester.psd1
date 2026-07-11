@@ -65,6 +65,7 @@
         # config
         'New-PesterContainer'
         'New-PesterConfiguration'
+        'Get-PesterPluginSupport'
 
         # assert
         # bool

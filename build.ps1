@@ -283,6 +283,7 @@ $script = @(
     "$PSScriptRoot/src/Pester.State.ps1"
     "$PSScriptRoot/src/Pester.Utility.ps1"
     "$PSScriptRoot/src/Pester.Runtime.ps1"
+    "$PSScriptRoot/src/Pester.Plugins.ps1"
     "$PSScriptRoot/src/TypeClass.ps1"
     "$PSScriptRoot/src/Format.ps1"
     # TODO: the original version of Format2 from assert, because it does not format strings and other stuff in Pester specific way. I've used this regex (Format-Collection|Format-Object|Format-Null|Format-Boolean|Format-ScriptBlock|Format-Number|Format-Hashtable|Format-Dictionary|Format-Nicely|Get-DisplayProperty|Get-ShortType|Format-Type), '$12' to replace in VS Code.

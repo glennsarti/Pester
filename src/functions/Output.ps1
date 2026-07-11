@@ -2,6 +2,8 @@ $script:ReportStrings = DATA {
     @{
         VersionMessage    = "Pester v{0}"
 
+        PluginRegistered  = "Registered the {0} plugin"
+
         CoverageMessage   = 'Covered {2:0.##}% / {5:0.##}%. {3:N0} analyzed {0} in {4:N0} {1}.'
         MissedSingular    = 'Missed command:'
         MissedPlural      = 'Missed commands:'
@@ -483,7 +485,7 @@ function Get-WriteScreenPlugin ($Verbosity) {
     # The plugin is not imported when output None is specified so the usual level of output is Normal.
 
     $p = @{
-        Name = 'WriteScreen'
+        Name = $WriteScreenPluginName
     }
 
     if ($Verbosity -in 'Detailed', 'Diagnostic') {

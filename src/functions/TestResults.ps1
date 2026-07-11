@@ -556,7 +556,7 @@ function Get-TestResultPlugin {
     Resolve-TestResultConfiguration
 
     $p = @{
-        Name = 'TestResult'
+        Name = $TestResultPluginName
     }
 
     $p.End = {

@@ -1,6 +1,6 @@
 ﻿function Get-TestDrivePlugin {
     $p = @{
-        Name = 'TestDrive'
+        Name = $TestDrivePluginName
     }
 
     $p.Start = {

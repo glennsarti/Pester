@@ -123,7 +123,7 @@ function Remove-TestRegistry ($TestRegistryPath) {
 
 function Get-TestRegistryPlugin {
     $p = @{
-        Name = 'TestRegistry'
+        Name = $TestRegistryPluginName
     }
 
     $p.Start = {

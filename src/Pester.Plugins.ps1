@@ -125,6 +125,7 @@ Function New-PublicPluginAdapter($PublicPlugin, $Name) {
       { $_ -is [ScriptBlock] } {
         $adapter[$key] = $sb
         $adapter.Configuration._ScriptBlocks[$key] = $PublicPlugin[$key]
+        $adapter.Configuration._ScriptBlockVersions[$key] = $allowedVersions[$allowedVersions.Count - 1]
         break
       }
       { $_ -is [HashTable] } {
@@ -150,6 +151,7 @@ Function New-PublicPluginAdapter($PublicPlugin, $Name) {
 
         $adapter[$key] = $sb
         $adapter.Configuration._ScriptBlocks[$key] = $versionHash[$commonVersion]
+        $adapter.Configuration._ScriptBlockVersions[$key] = $commonVersion
         break
       }
       Default {
@@ -167,10 +169,24 @@ Function Invoke-PublicPluginStep($PluginName, $StepName, $StepVersion, $PrivateC
     return
   }
 
+  $pluginList = $state.Plugin
+  # For very early steps it's possible for a Plugin to be called before the state has been setup correctly.
+  # In that instance try and use the Plugins variable during the Invoke-Pester execution.
+  #
+  # Note - This isn't great and feels like a hack. But without _some_ kind of shared state or indexing we
+  # need to use these internal variables.
+  if ($null -eq $state.Plugin) {
+    if (notDefined Plugins) {
+      Write-Warning "Invoke-PublicPluginStep is called with an Pester State and missing Plugin list"
+      return
+    }
+    $pluginList = $Plugins
+  }
+
   # TODO: Do we care about type validations here?
   # i.e. Would $state ever not be a Pester State
 
-  foreach($plugin in $state.Plugin) {
+  foreach($plugin in $pluginList) {
     if ($plugin.Name -eq $PluginName) {
       if (-not $Plugin.IsPublicModule) {
         Write-Warning "Plugin '$PluginName' is not a Public Plugin"

@@ -89,6 +89,18 @@ SECTIONS AND OPTIONS
         Type: string
         Default value: '<path of .git>'
 
+        EnablePluginFeature: EXPERIMENTAL: Enables the plugin feature. This is required to be true for the AutoRegisterPlugins and RegisterPlugins configuration to take effect.
+        Type: bool
+        Default value: $false
+
+        AutoRegisterPlugins: EXPERIMENTAL: Automatically register imported Pester Plugin Modules as well as the default plugins.
+        Type: bool
+        Default value: $true
+
+        RegisterPlugins: EXPERIMENTAL: Ordered list of Pester Plugins to use during the Run. Warning - The default plugins are not automatically included.
+        Type: string[]
+        Default value: @()
+
     Filter:
         Tag: Tags of Describe, Context or It to be run. Use 'None' to run only tests that have no tags.
         Type: string[]

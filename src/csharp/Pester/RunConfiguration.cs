@@ -38,6 +38,9 @@ namespace Pester
         private StringOption _skipRemainingOnFailure;
         private BoolOption _failOnNullOrEmptyForEach;
         private StringOption _repoRoot;
+        private BoolOption _enablePluginFeature;
+        private BoolOption _autoRegisterPlugins;
+        private StringArrayOption _registerPlugins;
 
         public static RunConfiguration Default { get { return new RunConfiguration(); } }
         public static RunConfiguration ShallowClone(RunConfiguration configuration)
@@ -64,6 +67,10 @@ namespace Pester
                 configuration.AssignObjectIfNotNull<string>(nameof(SkipRemainingOnFailure), v => SkipRemainingOnFailure = v);
                 configuration.AssignValueIfNotNull<bool>(nameof(FailOnNullOrEmptyForEach), v => FailOnNullOrEmptyForEach = v);
                 configuration.AssignObjectIfNotNull<string>(nameof(RepoRoot), v => RepoRoot = v);
+                // Pester Plugin Feature
+                configuration.AssignValueIfNotNull<bool>(nameof(EnablePluginFeature), v => EnablePluginFeature = v);
+                configuration.AssignValueIfNotNull<bool>(nameof(AutoRegisterPlugins), v => AutoRegisterPlugins = v);
+                configuration.AssignArrayIfNotNull<string>(nameof(RegisterPlugins), v => RegisterPlugins = v);
             }
         }
 
@@ -84,6 +91,9 @@ namespace Pester
             SkipRemainingOnFailure = new StringOption("Skips remaining tests after failure for selected scope, options are None, Run, Container and Block.", "None");
             FailOnNullOrEmptyForEach = new BoolOption("Fails discovery when -ForEach is provided $null or @() in a block or test. Can be overridden for a specific Describe/Context/It using -AllowNullOrEmptyForEach.", true);
             RepoRoot = new StringOption("Root directory of the repository. Found by searching for the .git directory recursively. When not found, the current working directory is used.", FindRepoRoot());
+            EnablePluginFeature = new BoolOption("EXPERIMENTAL: Enables the plugin feature. This is required to be true for the AutoRegisterPlugins and RegisterPlugins configuration to take effect.", false);
+            AutoRegisterPlugins = new BoolOption("EXPERIMENTAL: Automatically register imported Pester Plugin Modules as well as the default plugins.", true);
+            RegisterPlugins = new StringArrayOption("EXPERIMENTAL: Ordered list of Pester Plugins to use during the Run. Warning - The default plugins are not automatically included.", new string[] {});
         }
 
         public StringArrayOption Path
@@ -322,6 +332,54 @@ namespace Pester
                 else
                 {
                     _repoRoot = new StringOption(_repoRoot, value?.Value);
+                }
+            }
+        }
+
+        public BoolOption EnablePluginFeature
+        {
+            get { return _enablePluginFeature; }
+            set
+            {
+                if (_enablePluginFeature == null)
+                {
+                    _enablePluginFeature = value;
+                }
+                else
+                {
+                    _enablePluginFeature = new BoolOption(_enablePluginFeature, value.Value);
+                }
+            }
+        }
+
+        public BoolOption AutoRegisterPlugins
+        {
+            get { return _autoRegisterPlugins; }
+            set
+            {
+                if (_autoRegisterPlugins == null)
+                {
+                    _autoRegisterPlugins = value;
+                }
+                else
+                {
+                    _autoRegisterPlugins = new BoolOption(_autoRegisterPlugins, value.Value);
+                }
+            }
+        }
+
+        public StringArrayOption RegisterPlugins
+        {
+            get { return _registerPlugins; }
+            set
+            {
+                if (_registerPlugins == null)
+                {
+                    _registerPlugins = value;
+                }
+                else
+                {
+                    _registerPlugins = new StringArrayOption(_registerPlugins, value?.Value);
                 }
             }
         }

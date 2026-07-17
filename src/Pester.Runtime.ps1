@@ -1243,7 +1243,7 @@ function Invoke-PluginStep {
     param (
         [PSObject[]] $Plugins,
         [Parameter(Mandatory)]
-        [ValidateSet('Start', 'DiscoveryStart', 'ContainerDiscoveryStart', 'BlockDiscoveryStart', 'TestDiscoveryStart', 'TestDiscoveryEnd', 'BlockDiscoveryEnd', 'ContainerDiscoveryEnd', 'DiscoveryEnd', 'RunStart', 'ContainerRunStart', 'OneTimeBlockSetupStart', 'EachBlockSetupStart', 'OneTimeTestSetupStart', 'EachTestSetupStart', 'EachTestTeardownEnd', 'OneTimeTestTeardownEnd', 'EachBlockTeardownEnd', 'OneTimeBlockTeardownEnd', 'ContainerRunEnd', 'RunEnd', 'End')]
+        [ValidateSet('PluginRegistrationEnd','Start', 'DiscoveryStart', 'ContainerDiscoveryStart', 'BlockDiscoveryStart', 'TestDiscoveryStart', 'TestDiscoveryEnd', 'BlockDiscoveryEnd', 'ContainerDiscoveryEnd', 'DiscoveryEnd', 'RunStart', 'ContainerRunStart', 'OneTimeBlockSetupStart', 'EachBlockSetupStart', 'OneTimeTestSetupStart', 'EachTestSetupStart', 'EachTestTeardownEnd', 'OneTimeTestTeardownEnd', 'EachBlockTeardownEnd', 'OneTimeBlockTeardownEnd', 'ContainerRunEnd', 'RunEnd', 'End')]
         [String] $Step,
         $Context = @{ },
         [Switch] $ThrowOnFailure
@@ -2526,6 +2526,7 @@ function New-PluginObject {
         [Parameter(Mandatory = $true)]
         [String] $Name,
         [Hashtable] $Configuration,
+        [scriptblock] $PluginRegistrationEnd,
         [ScriptBlock] $Start,
         [ScriptBlock] $DiscoveryStart,
         [ScriptBlock] $ContainerDiscoveryStart,
@@ -2554,6 +2555,7 @@ function New-PluginObject {
     [PSCustomObject] @{
         Name                    = $Name
         Configuration           = $Configuration
+        PluginRegistrationEnd   = $PluginRegistrationEnd
         Start                   = $Start
         DiscoveryStart          = $DiscoveryStart
         ContainerDiscoveryStart = $ContainerDiscoveryStart

@@ -1,5 +1,6 @@
 $PublicPluginStepVersions = @{
   # Version List order is important. Highest number to the right.
+  'PluginRegistrationEnd' = @(1)
   'Start' = @(1)
   'DiscoveryStart' = @(1)
   'ContainerDiscoveryStart' = @(1)
@@ -33,6 +34,47 @@ $SkipRemainingOnFailurePluginName = 'SkipRemainingOnFailure'
 $CoveragePluginName = 'Coverage'
 $TestResultPluginName = 'TestResult'
 
+$DefaultPluginNamesList = [System.Collections.Generic.List[string]]@(
+  $WriteScreenPluginName,
+  $RspecObjectDecoratorPlugin,
+  $TestDrivePluginName,
+  $TestRegistryPluginName,
+  $MockPluginName,
+  $SkipRemainingOnFailurePluginName,
+  $CoveragePluginName,
+  $TestResultPluginName
+)
+
+# Resolves the plugin names to register and places this list in
+# PesterPreference.Run.RegisterPlugins in the configuration.
+function Resolve-PluginConfiguration ([PesterConfiguration]$PesterPreference) {
+  if ($PesterPreference.Run.EnablePluginFeature.Value -and (-not $PesterPreference.Run.AutoRegisterPlugins)) {
+    return
+  }
+
+  # Calculate the default plugins to register
+  $pluginList = [System.Collections.Generic.List[string]]::New($DefaultPluginNamesList)
+  if (defined additionalPlugins) {
+    foreach($p in @($script:additionalPlugins)) {
+      if ($null -ne $p.Name) { $pluginList.Add($p.Name) }
+    }
+  }
+
+  if (-Not ($PesterPreference.Run.EnablePluginFeature)) {
+    $PesterPreference.Run.RegisterPlugins = $pluginList
+    return
+  }
+
+  # Autodetect
+  Get-Command -CommandType Function -ListImported -Name 'Register-PesterPlugin' -ErrorAction SilentlyContinue |
+    ForEach-Object {
+      $pluginList.Add($_.ModuleName)
+    }
+
+  $PesterPreference.Run.RegisterPlugins = $pluginList
+}
+
+
 function Get-PesterPluginSupport {
   [CmdletBinding()]
 
@@ -43,16 +85,7 @@ function Get-PesterPluginSupport {
   }
 
   [PSCustomObject]@{
-    DefaultPlugins = [System.Collections.Generic.List[string]]@(
-      $WriteScreenPluginName,
-      $RspecObjectDecoratorPlugin,
-      $TestDrivePluginName,
-      $TestRegistryPluginName,
-      $MockPluginName,
-      $SkipRemainingOnFailurePluginName,
-      $CoveragePluginName,
-      $TestResultPluginName
-    )
+    DefaultPlugins = [System.Collections.Generic.List[string]]::New($DefaultPluginNamesList)
     ReservedPluginNames = @(
       $WriteScreenPluginName,
       $RspecObjectDecoratorPlugin,
@@ -74,11 +107,11 @@ function Register-PublicPlugin([String]$Name) {
     Throw "TODO: Plugin $Name is not imported"
   }
   $Name = $mod.Name
-  Write-PesterDebugMessage -Scope PluginCore "Plugin $Name is imported."
+  Write-PesterDebugMessage -Scope PluginCore "Public Plugin $Name is already imported."
 
-  $pluginGetter = Get-Command "$Name\Get-PesterPlugin" -ErrorAction SilentlyContinue
+  $pluginGetter = Get-Command "$Name\Register-PesterPlugin" -ErrorAction SilentlyContinue
   if ($null -eq $pluginGetter) {
-    Throw "The Pester plugin module $name does not export a function called Get-PesterPlugin"
+    Throw "The Pester plugin module $name does not export a function called Register-PesterPlugin"
   }
 
   $publicPlugin = & $pluginGetter
@@ -175,7 +208,7 @@ Function Invoke-PublicPluginStep($PluginName, $StepName, $StepVersion, $PrivateC
   #
   # Note - This isn't great and feels like a hack. But without _some_ kind of shared state or indexing we
   # need to use these internal variables.
-  if ($null -eq $state.Plugin) {
+  if ($null -eq $pluginList) {
     if (notDefined Plugins) {
       Write-Warning "Invoke-PublicPluginStep is called with an Pester State and missing Plugin list"
       return
@@ -202,7 +235,6 @@ Function Invoke-PublicPluginStep($PluginName, $StepName, $StepVersion, $PrivateC
       # TODO: Adapt the context
 
       # ... Call it
-      #[void] $sb.Invoke(@($PrivateContext))
       $null = &$sb -Context $PrivateContext -StepName $StepName -StepVersion $StepVersion
 
       # TODO: Copy public context back into private

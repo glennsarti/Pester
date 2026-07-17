@@ -527,48 +527,94 @@ function Invoke-Pester {
             # Processing Output-configuration before any use of Write-PesterStart and Write-PesterDebugMessage.
             # Write-PesterDebugMessage is used regardless of WriteScreenPlugin.
             Resolve-OutputConfiguration -PesterPreference $PesterPreference
+            Resolve-PluginConfiguration -PesterPreference $PesterPreference
 
-            if ('None' -ne $PesterPreference.Output.Verbosity.Value) {
-                $plugins.Add((Get-WriteScreenPlugin -Verbosity $PesterPreference.Output.Verbosity.Value))
-            }
+            foreach($maybePluginName in $PesterPreference.Run.RegisterPlugins.Value) {
+                switch ($maybePluginName) {
+                    $WriteScreenPluginName {
+                        if ('None' -ne $PesterPreference.Output.Verbosity.Value) {
+                            $plugins.Add((Get-WriteScreenPlugin -Verbosity $PesterPreference.Output.Verbosity.Value))
+                            Write-PesterDebugMessage -Scope PluginCore "Registered default $maybePluginName plugin."
+                        }
+                        break
+                    }
+                    $RspecObjectDecoratorPlugin {
+                        $plugins.Add((
+                                # decorator plugin needs to be added after output
+                                # because on teardown they will run in opposite order
+                                # and that way output can consume the fixed object that decorator
+                                # decorated, not nice but works
+                                Get-RSpecObjectDecoratorPlugin
+                            ))
+                        Write-PesterDebugMessage -Scope PluginCore "Registered default $maybePluginName plugin."
+                        break
+                    }
+                    $TestDrivePluginName {
+                        if ($PesterPreference.TestDrive.Enabled.Value) {
+                            $plugins.Add((Get-TestDrivePlugin))
+                            Write-PesterDebugMessage -Scope PluginCore "Registered default $maybePluginName plugin."
+                        }
+                        break
+                    }
+                    $TestRegistryPluginName {
+                        if ($PesterPreference.TestRegistry.Enabled.Value -and "Windows" -eq (GetPesterOs)) {
+                            $plugins.Add((Get-TestRegistryPlugin))
+                            Write-PesterDebugMessage -Scope PluginCore "Registered default $maybePluginName plugin."
+                        }
+                        break
+                    }
+                    $MockPluginName {
+                        $plugins.Add((Get-MockPlugin))
+                        Write-PesterDebugMessage -Scope PluginCore "Registered default $maybePluginName plugin."
+                        break
+                    }
+                    $SkipRemainingOnFailurePluginName {
+                        $plugins.Add((Get-SkipRemainingOnFailurePlugin))
+                        Write-PesterDebugMessage -Scope PluginCore "Registered default $maybePluginName plugin."
+                        break
+                    }
+                    $CoveragePluginName {
+                        if ($PesterPreference.CodeCoverage.Enabled.Value) {
+                            $plugins.Add((Get-CoveragePlugin))
+                            Write-PesterDebugMessage -Scope PluginCore "Registered default $maybePluginName plugin."
+                        }
+                        break
+                    }
+                    $TestResultPluginName {
+                        if ($PesterPreference.TestResult.Enabled.Value) {
+                            $plugins.Add((Get-TestResultPlugin))
+                            Write-PesterDebugMessage -Scope PluginCore "Registered default $maybePluginName plugin."
+                        }
+                        break
+                    }
+                    Default {
+                        $isRegistered = $false
+                        if (defined additionalPlugins) {
+                            foreach($p in @($script:additionalPlugins)) {
+                                if ($maybePluginName -eq $p.Name) {
+                                    $plugins.Add($p)
+                                    $isRegistered = $true
+                                    Write-PesterHostMessage -ForegroundColor $ReportTheme.Discovery ($ReportStrings.PluginRegistered -f $maybePluginName)
+                                }
+                            }
+                        }
+                        if ($isRegistered) { break }
 
-            $plugins.Add((
-                    # decorator plugin needs to be added after output
-                    # because on teardown they will run in opposite order
-                    # and that way output can consume the fixed object that decorator
-                    # decorated, not nice but works
-                    Get-RSpecObjectDecoratorPlugin
-                ))
-
-            if ($PesterPreference.TestDrive.Enabled.Value) {
-                $plugins.Add((Get-TestDrivePlugin))
-            }
-
-            if ($PesterPreference.TestRegistry.Enabled.Value -and "Windows" -eq (GetPesterOs)) {
-                $plugins.Add((Get-TestRegistryPlugin))
-            }
-
-            $plugins.Add((Get-MockPlugin))
-            $plugins.Add((Get-SkipRemainingOnFailurePlugin))
-
-            if ($PesterPreference.CodeCoverage.Enabled.Value) {
-                $plugins.Add((Get-CoveragePlugin))
-            }
-
-            if ($PesterPreference.TestResult.Enabled.Value) {
-                $plugins.Add((Get-TestResultPlugin))
-            }
-
-            # this is here to support Pester test runner in VSCode. Don't use it unless you are prepared to get broken in the future. And if you decide to use it, let us know in https://github.com/pester/Pester/issues/2021 so we can warn you about removing this.
-            if (defined additionalPlugins) { $plugins.AddRange(@($script:additionalPlugins)) }
-
-            if (defined PesterPreferencePlugins) {
-                $PesterPreferencePlugins | ForEach-Object {
-                    $privatePlugin = Register-PublicPlugin -Name $_
-                    if ($null -ne $privatePlugin) {
-                        $plugins.Add($privatePlugin)
+                        $privatePlugin = Register-PublicPlugin -Name $maybePluginName
+                        if ($null -ne $privatePlugin) {
+                            $plugins.Add($privatePlugin)
+                        } else {
+                            Throw "Plugin $maybePluginName does not exist or could not be registered."
+                        }
                     }
                 }
+            }
+
+            $steps = $Plugins.PluginRegistrationEnd
+            if ($null -ne $steps -and 0 -lt @($steps).Count) {
+                Invoke-PluginStep -Plugins $Plugins -Step PluginRegistrationEnd -Context @{
+                    Configuration = $PesterPreference
+                } -ThrowOnFailure
             }
 
             $filter = New-FilterObject `
